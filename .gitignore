@@ -1,17 +1,48 @@
+
 # Temporary files
 *.tmp
 ~$*
 ~WRL*
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
 
 # Microsoft Office documents
 *.doc
 *.docx
 *.pdf
 *.xlsx
+*.xls
 *.pptx
-__pycache__/
-*.pyc
-# Dataset and data folder
+
+# Ignore this specific notebook
+Task3_transfer_learning_notebook.ipynb
+
+# Datasets
 data/
-# Trained ML models
+*.csv
+*.zip
+
+# Trained ML/DL models
 models/
+*.h5
+*.hdf5
+*.keras
+*.pth
+*.pt
+*.joblib
+*.pkl
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+
+# System files
+.DS_Store
+Thumbs.db
