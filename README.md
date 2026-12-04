@@ -6,6 +6,27 @@ The project explores time-series preprocessing, statistical feature extraction, 
 
 It compares traditional ML algorithms with deep learning architectures and provides interactive Streamlit interfaces for data exploration, model training, visualization, and activity prediction.
 
+## Technologies Used
+
+| Category | Technologies |
+|---|---|
+| Programming Languages | Python, JavaScript |
+| Data Processing | NumPy, Pandas, SciPy |
+| Data Loading | MATLAB files (`.mat`), SciPy |
+| Classical Machine Learning | Scikit-learn (KNN, SVM, Decision Trees) |
+| Deep Learning | PyTorch, Torchvision |
+| CNN Architectures | VGG16, ResNet18 |
+| Signal Processing | Gramian Angular Fields (GAF), Continuous Wavelet Transform (CWT) |
+| Data Augmentation | Amplitude Scaling, Gaussian Noise |
+| Feature Engineering | Statistical Feature Extraction |
+| Visualization | Matplotlib |
+| Interactive Interfaces | Streamlit |
+| Model Persistence | Joblib |
+| Experiment Results | CSV, NumPy (`.npy`), Pandas |
+| Development Environment | Jupyter Notebook, Google Colab, Visual Studio Code |
+| Version Control | Git, GitHub |
+| Operating Systems | Windows, Linux (WSL Ubuntu) |
+
 ## Project Overview
 
 The project is organized into three main tasks:
@@ -28,13 +49,12 @@ The system recognizes seven activities:
 - Stand
 - Walk
 
-![All seven activities](figures/all_7_activities.png)
-
 ## Task 1 — Data Exploration and Preprocessing
 
 The first task focuses on understanding and preparing the Shimmer accelerometer dataset.
 
 Main activities:
+
 - Loading and inspecting MATLAB recordings.
 - Exploring accelerometer signals along the X, Y, and Z axes.
 - Visualizing activity patterns.
@@ -118,13 +138,12 @@ Different image representations are explored:
 - **XYZ GAF:** represents the X, Y, and Z accelerometer axes.
 - **Continuous Wavelet Transform (CWT):** produces time-frequency scalogram representations.
 
-![Signal-to-image transformations](figures/task3_signal_to_image.png)
-
 ### Data Augmentation
 
 Training data augmentation is applied to improve model generalization.
 
 The implemented transformations include:
+
 - Amplitude scaling.
 - Gaussian noise addition.
 
@@ -138,6 +157,7 @@ Two pre-trained CNN architectures are investigated:
 - **ResNet18**
 
 The experiments explore:
+
 - Feature extraction using pre-trained networks.
 - Classifier-head adaptation.
 - Fine-tuning.
@@ -147,6 +167,7 @@ The models are implemented using PyTorch and Torchvision.
 ### Experimental Evaluation
 
 The experiments compare:
+
 - Different image representations.
 - Different CNN architectures.
 - Feature extraction and fine-tuning configurations.
@@ -177,10 +198,6 @@ The XYZ GAF representation performed better than the magnitude RGB-GAF represent
 | ResNet18 — XYZ GAF | 0.807 | 0.841 | 0.768 |
 
 These results suggest that classical models using statistical features are particularly effective for this dataset. The deep learning experiments provide an additional investigation into image-based representations and transfer learning.
-
-![Task 3 confusion matrix](figures/task3_confusion_matrix.png)
-
-![MCC comparison](figures/task3_mcc_comparison.png)
 
 ## Dataset Limitations
 
@@ -213,6 +230,7 @@ Main capabilities include:
 The classical ML workflow supports model persistence using Joblib.
 
 Saved artifacts can contain:
+
 - Fitted preprocessing and classification pipelines.
 - Class labels and feature names.
 - Selected hyperparameters.
@@ -225,48 +243,28 @@ Repeated experimental runs estimate model performance; they are not cumulative t
 
 **Security:** Joblib files can execute code when loaded. Only load model files from trusted sources.
 
-## Technologies Used
-
-| Category | Technologies |
-|---|---|
-| Programming Languages | Python, JavaScript |
-| Data Processing | NumPy, Pandas, SciPy |
-| Data Loading | MATLAB files (`.mat`), SciPy |
-| Classical Machine Learning | Scikit-learn (KNN, SVM, Decision Trees) |
-| Deep Learning | PyTorch, Torchvision |
-| CNN Architectures | VGG16, ResNet18 |
-| Signal Processing | Gramian Angular Fields (GAF), Continuous Wavelet Transform (CWT) |
-| Data Augmentation | Amplitude Scaling, Gaussian Noise |
-| Feature Engineering | Statistical Feature Extraction |
-| Visualization | Matplotlib |
-| Interactive Interfaces | Streamlit |
-| Model Persistence | Joblib |
-| Experiment Results | CSV, NumPy (`.npy`), Pandas |
-| Development Environment | Jupyter Notebook, Google Colab, Visual Studio Code |
-| Version Control | Git, GitHub |
-| Operating Systems | Windows, Linux (WSL Ubuntu) |
 
 ## Repository Structure
 
 ```text
 Human-Activity-Recognition-ML-DL/
 │
-├── app.py
-├── predict_app.py
-├── predict_ui.py
+├── apps/
+│   ├── app.py
+│   ├── predict_app.py
+│   └── predict_ui.py
 │
-├── data_utils.py
-├── feature_extraction.py
-├── ml_experiments.py
-├── model_io.py
-├── eda_visualizations.py
-├── model_visualizations.py
-├── stat_tests.py
+├── src/
+│   ├── data_utils.py
+│   ├── eda_visualizations.py
+│   ├── feature_extraction.py
+│   ├── ml_experiments.py
+│   ├── model_io.py
+│   ├── model_visualizations.py
+│   └── stat_tests.py
 │
 ├── Task3_FINAL_notebook.ipynb
-│
 ├── figures/
-│
 ├── models/
 │   └── models_registry.csv
 │
@@ -282,6 +280,7 @@ Human-Activity-Recognition-ML-DL/
 ├── README.md
 └── .gitignore
 ```
+
 
 The raw dataset and generated model weight files are kept locally and are not committed to the repository.
 
@@ -324,6 +323,7 @@ The Task 3 notebook can be opened using Jupyter Notebook, JupyterLab, or Google 
 The project uses repeated experiments and statistical comparisons to evaluate model performance.
 
 The classical ML evaluation includes:
+
 - Permutation testing.
 - Wilcoxon signed-rank testing.
 - Nadeau–Bengio corrected resampled t-tests.
