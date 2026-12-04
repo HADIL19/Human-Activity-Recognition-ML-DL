@@ -10,7 +10,7 @@ import pandas as pd
 import streamlit as st
 from sklearn.metrics import balanced_accuracy_score, matthews_corrcoef
 
-import model_io
+import src.model_io as model_io
 
 
 def _show_labelled_check(windows):

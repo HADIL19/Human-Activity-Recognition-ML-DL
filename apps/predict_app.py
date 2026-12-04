@@ -10,7 +10,7 @@ The same section is also at the top of the main app (app.py).
 
 import streamlit as st
 
-import predict_ui
+import apps.predict_ui as predict_ui
 
 st.set_page_config(page_title="Predict with a saved model", layout="wide")
 st.title("CDTA Shimmer Activity Recognition")

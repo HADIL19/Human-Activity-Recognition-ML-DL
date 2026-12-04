@@ -1,28 +1,49 @@
 # Human Activity Recognition on Shimmer Accelerometer Data
 
-Classical machine learning for recognizing seven human activities from Shimmer accelerometer recordings. This project compares K-Nearest Neighbors (KNN), Support Vector Machines (SVM), and Decision Trees using repeated evaluations, statistical tests, and a segment-grouped control for potential data leakage. A Streamlit dashboard supports exploration, training, saved-model management, and inference without retraining.
+A Machine Learning and Deep Learning project for recognizing **seven human activities** from Shimmer accelerometer recordings.
 
-## Key Results
+The project explores time-series preprocessing, statistical feature extraction, classical machine learning, signal-to-image transformations, data augmentation, and CNN-based transfer learning.
 
-Mean scores over 10 runs:
+It compares traditional ML algorithms with deep learning architectures and provides interactive Streamlit interfaces for data exploration, model training, visualization, and activity prediction.
 
-| Evaluation protocol | Highest-accuracy model | Accuracy | Balanced accuracy | MCC |
-|---|---|---:|---:|---:|
-| A — Random window split | KNN | 0.962 | 0.930 | 0.955 |
-| B — Segment-grouped split | SVM | 0.779 | 0.780 | 0.742 |
+## Project Overview
 
-- All three algorithms scored above chance under protocol A (100-permutation test; p = 0.0099).
-- Random window splits can overestimate performance when neighboring windows from the same recording segment occur in both training and test sets.
-- Grouped evaluation lowers balanced accuracy and changes the model ranking. Pairwise differences do not survive the corrected t-test under protocol B.
-- The grouped protocol is a more conservative estimate for unseen recording segments, **not** a verified subject-independent evaluation.
+The project is organized into three main tasks:
 
-## Dataset
+| Task | Focus | Main Methods |
+|---|---|---|
+| Task 1 | Data exploration and preprocessing | Shimmer signals, visualization, windowing |
+| Task 2 | Classical machine learning | KNN, SVM, Decision Trees, feature extraction |
+| Task 3 | Deep learning and transfer learning | GAF, CWT, VGG16, ResNet18, data augmentation |
 
-Seven MATLAB files, one per activity: `Fall.mat`, `Jump.mat`, `Lay.mat`, `Run.mat`, `Sit.mat`, `Stand.mat`, `Walk.mat`.
+## Activities
 
-Each contains an 11-column numeric matrix named `data`: timestamp, accelerometer X/Y/Z, and seven additional sensor channels not used by the baseline model.
+The system recognizes seven activities:
 
-| Activity | Samples | 128-sample windows | Segments |
+- Fall
+- Jump
+- Lay
+- Run
+- Sit
+- Stand
+- Walk
+
+![All seven activities](figures/all_7_activities.png)
+
+## Task 1 — Data Exploration and Preprocessing
+
+The first task focuses on understanding and preparing the Shimmer accelerometer dataset.
+
+Main activities:
+- Loading and inspecting MATLAB recordings.
+- Exploring accelerometer signals along the X, Y, and Z axes.
+- Visualizing activity patterns.
+- Segmenting continuous recordings into fixed-length windows.
+- Preparing data for subsequent feature extraction and classification.
+
+The dataset contains seven MATLAB files, one for each activity.
+
+| Activity | Samples | 128-sample Windows | Segments |
 |---|---:|---:|---:|
 | Fall | 6,016 | 47 | 13 |
 | Jump | 18,304 | 143 | 12 |
@@ -33,122 +54,295 @@ Each contains an 11-column numeric matrix named `data`: timestamp, accelerometer
 | Walk | 45,696 | 357 | 13 |
 | **Total** | **245,760** | **1,920** | **89** |
 
-Recording segments are inferred from timestamp resets; subject/session identities are unavailable. Timestamp units and sensor mapping have not been independently confirmed. The median timestamp step suggests approximately 51.2 Hz **if timestamps are in milliseconds**, giving about 2.50 seconds per 128-sample window.
+Each recording contains an 11-column numeric matrix named `data`. The baseline uses the timestamp and three accelerometer axes; the remaining seven sensor channels are excluded.
 
-Raw recordings are **not included** in this repository. Place authorized copies under `data/` locally.
+## Task 2 — Classical Machine Learning
 
-## Methodology
+The second task implements a classical machine learning pipeline for human activity recognition.
 
-### Windowing and features
+### Feature Extraction
 
-The baseline extracts non-overlapping 128-sample windows and computes 12 features per window:
+The recordings are divided into non-overlapping windows of 128 samples.
 
-- X: maximum, minimum, mean, sample standard deviation
-- Y: maximum, minimum, mean, sample standard deviation
-- Z: maximum, minimum, mean, sample standard deviation
+For each window, 12 statistical features are extracted:
 
-Standard deviation uses `ddof=1`. Timestamps and other sensor channels are excluded from the feature vector. Each file's sample count is divisible by 128; one window in the dataset crosses an inferred timestamp reset, a limitation of the original windowing procedure.
+- X-axis: maximum, minimum, mean, standard deviation.
+- Y-axis: maximum, minimum, mean, standard deviation.
+- Z-axis: maximum, minimum, mean, standard deviation.
 
-### Models and tuning
+Standard deviation uses `ddof=1`.
 
-- **KNN:** neighbors, distance weighting, and Manhattan/Euclidean distance.
-- **SVM:** RBF and linear kernels, with `C` and (for RBF) `gamma` tuned.
+### Classification Algorithms
+
+Three algorithms are investigated:
+
+- **K-Nearest Neighbors (KNN):** neighbor selection, distance weighting, and distance metrics.
+- **Support Vector Machine (SVM):** RBF and linear kernels, with hyperparameter tuning.
 - **Decision Tree:** split criterion, maximum depth, and minimum split/leaf sizes.
 
-Grid search uses five-fold cross-validation on training data, optimizing balanced accuracy. Imputation and scaling, where applicable, are fitted within training pipelines to avoid test-data leakage.
+Hyperparameter optimization uses five-fold cross-validation and balanced accuracy.
 
-### Evaluation protocols
+### Evaluation Protocol
 
-**A — Random window split:** 10 stratified 75/25 train/test splits, with seeds starting at 42. Windows from the same inferred segment may appear in both sets.
+**Random Window Split:**
 
-**B — Segment-grouped split:** 10 splits holding out complete inferred recording segments. Group-aware folds are also used for hyperparameter tuning. Because whole segments are held out, the test fraction is roughly 30–35% of windows.
+- 10 stratified train/test splits.
+- 75% training and 25% testing.
+- Random seeds starting at 42.
+- Five-fold cross-validation for hyperparameter tuning.
 
-Reported metrics include accuracy, balanced accuracy, weighted precision/recall/F1, macro F1, MCC, and macro one-vs-rest ROC-AUC. Statistical analysis includes a permutation test, Wilcoxon signed-rank test, Nadeau–Bengio corrected resampled t-test, Holm adjustment, and Friedman test. Repeated splits share data, so statistical p-values are approximate.
+Imputation and scaling, where applicable, are fitted within training pipelines to avoid test-data leakage.
+
+### Classical ML Results
+
+Mean scores over 10 runs:
+
+| Model | Accuracy | Balanced Accuracy | MCC |
+|---|---:|---:|---:|
+| KNN | 0.962 | 0.930 | 0.955 |
+| Decision Tree | 0.930 | 0.917 | 0.916 |
+| SVM | 0.884 | 0.894 | 0.861 |
+
+The results show that KNN achieved the highest accuracy and MCC among the evaluated classical ML models.
+
+## Task 3 — Deep Learning and Transfer Learning
+
+The third task investigates representing accelerometer time-series data as images and applying convolutional neural networks through transfer learning.
+
+### Signal-to-Image Transformations
+
+Different image representations are explored:
+
+- **Gramian Angular Fields (GAF):** converts time-series information into two-dimensional representations.
+- **Magnitude RGB-GAF:** represents acceleration magnitude using RGB GAF channels.
+- **XYZ GAF:** represents the X, Y, and Z accelerometer axes.
+- **Continuous Wavelet Transform (CWT):** produces time-frequency scalogram representations.
+
+![Signal-to-image transformations](figures/task3_signal_to_image.png)
+
+### Data Augmentation
+
+Training data augmentation is applied to improve model generalization.
+
+The implemented transformations include:
+- Amplitude scaling.
+- Gaussian noise addition.
+
+Augmentation is applied to training data only, without modifying validation or test data.
+
+### Transfer Learning Architectures
+
+Two pre-trained CNN architectures are investigated:
+
+- **VGG16**
+- **ResNet18**
+
+The experiments explore:
+- Feature extraction using pre-trained networks.
+- Classifier-head adaptation.
+- Fine-tuning.
+
+The models are implemented using PyTorch and Torchvision.
+
+### Experimental Evaluation
+
+The experiments compare:
+- Different image representations.
+- Different CNN architectures.
+- Feature extraction and fine-tuning configurations.
+- Repeated experimental runs.
+- Accuracy, balanced accuracy, macro F1-score, and Matthews Correlation Coefficient (MCC).
+
+### Deep Learning Results
+
+Mean scores over 10 runs for selected configurations:
+
+| Model | Representation | Accuracy | Balanced Accuracy | Macro F1 | MCC |
+|---|---|---:|---:|---:|---:|
+| VGG16 | XYZ GAF | 0.812 | 0.837 | 0.834 | 0.775 |
+| ResNet18 | XYZ GAF | 0.807 | 0.841 | 0.839 | 0.768 |
+
+The classical ML experiments achieved higher overall performance than the tested transfer-learning configurations.
+
+The XYZ GAF representation performed better than the magnitude RGB-GAF representation in the tested comparisons. Fine-tuning also generally improved the XYZ GAF configurations.
+
+### Model Comparison
+
+| Model | Accuracy | Balanced Accuracy | MCC |
+|---|---:|---:|---:|
+| KNN | 0.962 | 0.930 | 0.954 |
+| Decision Tree | 0.930 | 0.917 | 0.916 |
+| SVM | 0.884 | 0.894 | 0.861 |
+| VGG16 — XYZ GAF | 0.812 | 0.837 | 0.775 |
+| ResNet18 — XYZ GAF | 0.807 | 0.841 | 0.768 |
+
+These results suggest that classical models using statistical features are particularly effective for this dataset. The deep learning experiments provide an additional investigation into image-based representations and transfer learning.
+
+![Task 3 confusion matrix](figures/task3_confusion_matrix.png)
+
+![MCC comparison](figures/task3_mcc_comparison.png)
+
+## Dataset Limitations
+
+- Raw recordings are not included in this repository.
+- Recording segments are inferred from timestamp resets.
+- Subject and session identities are unavailable.
+- Timestamp units and sensor mapping have not been independently confirmed.
+- Class frequencies are imbalanced; Fall has only 47 windows.
+- One window crosses an inferred timestamp reset in the original windowing procedure.
+
+The median timestamp step suggests approximately 51.2 Hz if timestamps are expressed in milliseconds, corresponding to approximately 2.50 seconds per 128-sample window.
+
+## Applications and Interfaces
+
+The project includes interactive Streamlit applications for working with the activity recognition pipeline.
+
+Main capabilities include:
+
+- Loading and exploring Shimmer recordings.
+- Visualizing activity signals.
+- Extracting statistical features.
+- Running classical ML experiments.
+- Comparing model performance.
+- Managing saved models.
+- Predicting activities using previously trained models.
+- Visualizing predictions and evaluation results.
 
 ## Saved Models and Inference
 
-The project saves **one final fitted model per algorithm** after the evaluation experiments. The repeated runs estimate performance; they are **not** cumulative training. The final model is refitted on all 1,920 feature windows using selected hyperparameters.
+The classical ML workflow supports model persistence using Joblib.
 
-Saved Joblib artifacts include the fitted preprocessing/classifier pipeline and metadata such as class labels, feature names/order, hyperparameters, evaluation scores, and library versions. The persistence workflow maintains dated model files, a `latest` copy, and a `models_registry.csv` record of saved versions.
+Saved artifacts can contain:
+- Fitted preprocessing and classification pipelines.
+- Class labels and feature names.
+- Selected hyperparameters.
+- Evaluation metadata.
+- Library versions.
 
-### Save models
+The project maintains model version information through `models_registry.csv`.
 
-1. Launch the Streamlit dashboard and load the data.
-2. Run the ML experiments.
-3. Open **Downloads → Trained models** to save final models to the local models folder or download individual `.joblib` files.
-4. Download the model ZIP bundle for later inference, if offered in the dashboard.
-
-Keep generated model artifacts local unless you deliberately want to publish them. You can exclude `models/` from Git with `.gitignore`.
-
-### Predict without retraining
-
-1. Open **Predict activities with a saved model** at the top of the dashboard, or use `predict_app.py` / `predict.py` where available.
-2. Upload the saved model ZIP bundle.
-3. Upload compatible raw Shimmer `.mat` or `.csv` recordings, or a CSV containing the 12 expected statistical features.
-4. Select a model and run prediction.
-5. View predictions per 128-sample window, a majority-vote activity for each recording, and download predictions as CSV.
-
-When a true activity label is available, the inference interface can also show evaluation metrics and a confusion table. Inference must preserve the original feature definitions, order, and sensor mapping. Treat an uploaded raw recording as one continuous recording; do not silently window across unknown boundaries.
-
-**Important:** Saving a model preserves its fitted parameters; it does not make KNN, SVM, or Decision Tree learn incrementally. Accuracy measured on the same data used to refit a final model is not a valid estimate of generalization. Use the held-out experiment results instead.
+Repeated experimental runs estimate model performance; they are not cumulative training. Final classical models are refitted using all 1,920 feature windows.
 
 **Security:** Joblib files can execute code when loaded. Only load model files from trusted sources.
 
-## Project Structure
+## Technologies Used
+
+| Category | Technologies |
+|---|---|
+| Programming Languages | Python, JavaScript |
+| Data Processing | NumPy, Pandas, SciPy |
+| Data Loading | MATLAB files (`.mat`), SciPy |
+| Classical Machine Learning | Scikit-learn (KNN, SVM, Decision Trees) |
+| Deep Learning | PyTorch, Torchvision |
+| CNN Architectures | VGG16, ResNet18 |
+| Signal Processing | Gramian Angular Fields (GAF), Continuous Wavelet Transform (CWT) |
+| Data Augmentation | Amplitude Scaling, Gaussian Noise |
+| Feature Engineering | Statistical Feature Extraction |
+| Visualization | Matplotlib |
+| Interactive Interfaces | Streamlit |
+| Model Persistence | Joblib |
+| Experiment Results | CSV, NumPy (`.npy`), Pandas |
+| Development Environment | Jupyter Notebook, Google Colab, Visual Studio Code |
+| Version Control | Git, GitHub |
+| Operating Systems | Windows, Linux (WSL Ubuntu) |
+
+## Repository Structure
 
 ```text
-.
-├── app.py                   # Streamlit dashboard
-├── predict_app.py           # Standalone inference interface (if present)
-├── predict.py               # Command-line inference (if present)
-├── model_io.py              # Model persistence and inference utilities
-├── data_utils.py            # Data loading and cleaning
-├── feature_extraction.py    # Windowing and feature extraction
-├── ml_experiments.py        # Training, tuning, evaluation
-├── stat_tests.py            # Statistical analysis
-├── eda_visualizations.py    # Exploratory plots
-├── model_visualizations.py  # Model comparison plots
+Human-Activity-Recognition-ML-DL/
+│
+├── app.py
+├── predict_app.py
+├── predict_ui.py
+│
+├── data_utils.py
+├── feature_extraction.py
+├── ml_experiments.py
+├── model_io.py
+├── eda_visualizations.py
+├── model_visualizations.py
+├── stat_tests.py
+│
+├── Task3_FINAL_notebook.ipynb
+│
+├── figures/
+│
+├── models/
+│   └── models_registry.csv
+│
+├── results/
+│   └── task3/
+│       ├── transfer_results.csv
+│       ├── summary_table.csv
+│       ├── pairwise_tests.csv
+│       ├── development_comparison.csv
+│       └── confusion matrices and figures
+│
 ├── requirements.txt
-├── data/                    # Local raw data; not committed
-├── models/                  # Local saved models; not committed
-└── results/                 # Generated evaluation results
+├── README.md
+└── .gitignore
 ```
+
+The raw dataset and generated model weight files are kept locally and are not committed to the repository.
 
 ## Installation and Usage
 
-Create and activate a virtual environment (Windows PowerShell):
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/HADIL19/Human-Activity-Recognition-ML-DL.git
+cd Human-Activity-Recognition-ML-DL
+```
+
+### 2. Create a Virtual Environment
+
+Windows PowerShell:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+
+```bash
 python -m pip install -r requirements.txt
 ```
 
-Run the dashboard:
+### 4. Run the Streamlit Dashboard
 
-```powershell
+```bash
 python -m streamlit run app.py
 ```
 
-Use the dashboard to load the recordings, explore signals, compare both evaluation protocols, inspect metrics and statistical tests, and save or load trained models.
+Follow the interface instructions to load recordings, explore signals, run experiments, and inspect results.
 
-If needed, install model persistence dependencies:
+The Task 3 notebook can be opened using Jupyter Notebook, JupyterLab, or Google Colab.
 
-```powershell
-python -m pip install joblib scipy
-```
+## Reproducibility and Statistical Analysis
 
-## Reproducibility and Limitations
+The project uses repeated experiments and statistical comparisons to evaluate model performance.
 
-- Experiment runs use reproducible random seeds (starting at 42).
-- Inferred segments are based on timestamp resets, not verified participant identifiers.
-- Class frequencies are imbalanced; Fall has only 47 windows.
-- Timestamp units, sampling rate, and column mapping require independent confirmation.
-- The permutation test is for protocol A, and repeated-run statistical tests should be interpreted cautiously.
-- Saved models should be evaluated on genuinely unseen recordings before deployment in real-world activity monitoring.
+The classical ML evaluation includes:
+- Permutation testing.
+- Wilcoxon signed-rank testing.
+- Nadeau–Bengio corrected resampled t-tests.
+- Holm adjustment.
+- Friedman testing.
+
+Repeated splits share data, so statistical p-values should be interpreted cautiously. Results are specific to the dataset and evaluation protocol used.
 
 ## Future Work
 
-- Compare transfer learning with pre-trained VGG or ResNet models using image representations of accelerometer signals, such as CWT scalograms or Gramian angular fields.
-- Investigate additional time- and frequency-domain features (RMS, median, skewness, kurtosis, magnitude, and spectral energy).
-- Evaluate on verified participant-independent splits when participant IDs become available.
+- Evaluate on verified participant-independent datasets.
+- Investigate additional time- and frequency-domain features.
+- Explore alternative image representations and CNN architectures.
+- Improve class imbalance handling, particularly for Fall.
+- Evaluate models on genuinely unseen recordings.
+- Investigate deployment possibilities for real-world human activity monitoring.
+
+---
+
+**Project:** Human Activity Recognition on Shimmer Accelerometer Data  
+**Author:** Hadil Khelif  
+**Repository:** [HADIL19/Human-Activity-Recognition-ML-DL](https://github.com/HADIL19/Human-Activity-Recognition-ML-DL)

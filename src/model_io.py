@@ -29,9 +29,9 @@ import numpy as np
 import pandas as pd
 import sklearn
 
-from data_utils import clean_raw_data, load_uploaded_files
+from src.data_utils import clean_raw_data, load_uploaded_files
 
-from feature_extraction import (
+from src.feature_extraction import (
     DEFAULT_WINDOW_SIZE,
     FEATURE_COLUMNS,
     extract_features_from_window,

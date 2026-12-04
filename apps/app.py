@@ -11,12 +11,12 @@ import matplotlib.pyplot as plt
 import streamlit as st
 
 from data_utils import load_uploaded_files, clean_raw_data
-from feature_extraction import extract_window_features, validate_feature_table
-from ml_experiments import repeated_random_split_experiments
-import model_io
-import predict_ui
-import eda_visualizations as eda
-import model_visualizations as mv
+from src.feature_extraction import extract_window_features, validate_feature_table
+from src.ml_experiments import repeated_random_split_experiments
+import src.model_io as model_io
+import apps.predict_ui as predict_ui
+import src.eda_visualizations as eda
+import src.model_visualizations as mv
 
 st.set_page_config(page_title='CDTA Shimmer ML', page_icon='📊', layout='wide')
 st.title('CDTA Shimmer Activity Recognition')
