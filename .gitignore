@@ -13,8 +13,9 @@ __pycache__/
 .venv/
 venv/
 env/
+.conda/
 
-# Microsoft Office documents
+# Office documents and private reports
 *.doc
 *.docx
 *.pdf
@@ -22,16 +23,19 @@ env/
 *.xls
 *.pptx
 
-# Ignore this specific notebook
+# Ignore obsolete notebook
 Task3_transfer_learning_notebook.ipynb
 
 # Datasets
 data/
-*.csv
 *.zip
 
-# Trained ML/DL models
-models/
+# Ignore generated feature files
+# Keep final experiment result CSV files
+features.csv
+all_features.csv
+
+# Trained models and checkpoints
 *.h5
 *.hdf5
 *.keras
@@ -39,6 +43,9 @@ models/
 *.pt
 *.joblib
 *.pkl
+
+# Ignore model artifact directory if it contains saved weights
+artifacts/
 
 # Jupyter temporary files
 .ipynb_checkpoints/
